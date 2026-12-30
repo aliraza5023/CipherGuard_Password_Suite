@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — CipherGuard Password Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <div class="auth-brand">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="40" height="40" rx="11" fill="#182234" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M17 22v-3a7 7 0 0 1 14 0v3" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="14" y="22" width="20" height="14" rx="3.5" fill="#0ea5e9"/>
+          <circle cx="24" cy="28" r="2" fill="#0b1120"/>
+          <path d="M24 30v2.5" stroke="#0b1120" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <strong>CipherGuard Suite</strong>
+          <small>PostgreSQL 18 Database Edition</small>
+        </div>
+      </div>
+
+      <span class="badge-note">Instant Account Provisioning via Sequence Trigger</span>
+      <h1>Create your account in PostgreSQL.</h1>
+      <p>When you sign up, a PostgreSQL trigger automatically assigns you a unique User ID (<code>CG-XXXX</code>), logs a <code>sign_up</code> event, creates a salted <code>scrypt</code> hash, and writes an audit snapshot.</p>
+
+      <ul class="auth-features">
+        <li>Unique <code>UUID</code> primary key + readable <code>CG-1001</code> sequence ID</li>
+        <li>Case-insensitive <code>CITEXT</code> email and username validation domain</li>
+        <li>Password stored strictly as salted <code>scrypt</code> hash (never plaintext)</li>
+        <li>Full personal encrypted vault and searchable security analysis history</li>
+      </ul>
+
+      <div id="db-status-bar" class="db-status-pill is-checking" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="db-status-text">Checking PostgreSQL connection...</span>
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <a href="signin.html" class="auth-tab">Sign In</a>
+          <a href="signup.html" class="auth-tab active" aria-current="page">Sign Up</a>
+        </div>
+
+        <div class="auth-head">
+          <h2>Create an account</h2>
+          <p>Register to store, search, and audit your passwords in PostgreSQL.</p>
+        </div>
+
+        <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
+
+        <form id="signup-form" class="auth-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-name">Full Name</label>
+              <input type="text" id="signup-name" name="full_name" placeholder="e.g. Ali Hassan" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="signup-username">Username</label>
+              <input type="text" id="signup-username" name="username" placeholder="e.g. ali_hassan" autocomplete="username" required />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-email">Email Address</label>
+              <input type="email" id="signup-email" name="email" placeholder="ali@university.edu" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="signup-dept">Department / Group <span class="opt-tag">(Optional)</span></label>
+              <input type="text" id="signup-dept" name="department" placeholder="e.g. Computer Science" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="signup-password">Master Account Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="signup-password"
+                name="password"
+                placeholder="Minimum 8 characters (12+ recommended)"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="btn-eye" data-toggle-pw="signup-password">Show</button>
+            </div>
+            <div class="auth-strength">
+              <div class="meter-track"><div id="signup-meter-bar" class="meter-fill" style="width: 0%"></div></div>
+              <span id="signup-meter-label" class="muted">Strength: waiting for input</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="signup-confirm">Confirm Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="signup-confirm"
+                name="confirm_password"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="btn-eye" data-toggle-pw="signup-confirm">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="signup-submit" class="btn btn-primary btn-block">Create Account &amp; Enter Suite</button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a href="signin.html">&larr; Sign in with your Name or ID</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

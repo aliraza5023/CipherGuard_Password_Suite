@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherGuard Password Suite — PostgreSQL Edition</title>
+  <meta name="description" content="Analyze password strength, generate secure passwords, estimate crack time, test mutations, measure entropy, and store/search encrypted passwords in PostgreSQL 18." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- START SPLASH PAGE -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-card">
+      <div class="splash-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="54" height="54" fill="none">
+          <rect x="4" y="4" width="40" height="40" rx="11" fill="#182234" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M17 22v-3a7 7 0 0 1 14 0v3" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="14" y="22" width="20" height="14" rx="3.5" fill="#0ea5e9"/>
+          <circle cx="24" cy="28" r="2" fill="#0b1120"/>
+          <path d="M24 30v2.5" stroke="#0b1120" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="splash-eyebrow">POSTGRESQL 18 DATABASE PROJECT</p>
+      <h1 class="splash-title">CipherGuard Password Suite</h1>
+      <p class="splash-sub">Encrypted Vault, Search, Analysis, Generation &amp; Audit Platform</p>
+      <div class="splash-progress"><span id="splash-fill"></span></div>
+    </div>
+    <button type="button" id="splash-skip" class="splash-skip">Enter App</button>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="app" class="app is-hidden">
+    <!-- HEADER WITH DIRECT MODULE LINKS & USER ACCOUNT BAR -->
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a href="#home" class="brand" data-view="home">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 44 44" width="36" height="36" fill="none">
+              <rect x="2" y="2" width="40" height="40" rx="10" fill="#131c2e" stroke="#2d3f5e" stroke-width="1.5"/>
+              <path d="M12 15h20M12 22h13M12 29h8" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round"/>
+              <circle cx="30" cy="27" r="5" stroke="#f8fafc" stroke-width="2"/>
+              <path d="M33.5 30.5 36 33" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>CipherGuard Suite</strong>
+            <small>PostgreSQL 18 Edition</small>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary Navigation">
+          <a href="#home" class="nav-link active" data-view="home">Home</a>
+          <a href="#analyzer" class="nav-link" data-tool="mod-analyzer">Analyzer</a>
+          <a href="#generator" class="nav-link" data-tool="mod-generator">Generator</a>
+          <a href="#crack-time" class="nav-link" data-tool="mod-crack">Crack Time</a>
+          <a href="#mutation-lab" class="nav-link" data-tool="mod-mutation">Mutations</a>
+          <a href="#entropy" class="nav-link" data-tool="mod-entropy">Entropy</a>
+          <a href="#vault" class="nav-link nav-db" data-view="vault">Vault</a>
+          <a href="#search" class="nav-link nav-db" data-view="search">Search</a>
+          <a href="#database" class="nav-link nav-db" data-view="database">Database</a>
+          <a href="#about" class="nav-link" data-view="about">About</a>
+        </nav>
+
+        <div class="user-bar" id="user-bar">
+          <div class="user-chip" title="Signed-in PostgreSQL user">
+            <span class="user-id-tag" id="nav-user-code">CG----</span>
+            <span class="user-name-label" id="nav-user-name">Loading...</span>
+          </div>
+          <button type="button" id="signout-btn" class="btn btn-subtle btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME PAGE -->
+    <section id="view-home" class="view">
+      <div class="wrap hero">
+        <div class="hero-left">
+          <span class="badge-note" id="hero-db-badge">Connected to PostgreSQL 18 &middot; AES-256-GCM Encrypted Vault</span>
+          <h2>Audit, generate, store &amp; search passwords with real math and PostgreSQL.</h2>
+          <p>Test character rules, estimate cracking durations across five hardware tiers, inspect mutations, measure entropy, and persist encrypted credentials &amp; analysis logs in an authentic normalized database.</p>
+
+          <div class="quick-box">
+            <input type="password" id="hero-input" placeholder="Enter a password for an instant check..." autocomplete="off" aria-label="Quick password check" />
+            <button type="button" id="hero-eye" class="btn btn-subtle">Show</button>
+          </div>
+          <div class="quick-status" aria-live="polite">
+            <span id="hero-pill" class="rating-pill rating-none">Waiting</span>
+            <span id="hero-time" class="hero-time">Single-GPU offline estimate appears as you type.</span>
+          </div>
+
+          <div class="hero-cta">
+            <button type="button" id="hero-open" class="btn btn-primary">Open Full Analysis</button>
+            <a href="#vault" class="btn btn-outline" data-view="vault">Open Password Vault</a>
+            <a href="#search" class="btn btn-outline" data-view="search">Search Passwords &amp; Users</a>
+          </div>
+        </div>
+
+        <div class="hero-right" aria-hidden="true">
+          <div class="preview-panel">
+            <div class="preview-top">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-title">postgresql-session-live</span>
+            </div>
+            <div class="preview-sample">
+              <span>Signed in as</span>
+              <code id="hero-user-preview">CG-1001</code>
+            </div>
+            <div class="preview-bar"><span id="hero-avg-bar" style="width: 65%"></span></div>
+            <div class="preview-metrics">
+              <div><small>Stored Secrets</small><strong id="hero-stat-vault">0</strong></div>
+              <div><small>Avg Vault Score</small><strong id="hero-stat-score" class="txt-amber">0 / 100</strong></div>
+              <div><small>Saved Analyses</small><strong id="hero-stat-analyses">0</strong></div>
+              <div><small>Registered Users</small><strong id="hero-stat-users">0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGE SLIDER -->
+      <div class="wrap section-block">
+        <div class="section-head">
+          <h2>Key Security &amp; Database Concepts</h2>
+          <p>Browse core password principles and PostgreSQL features powering this project.</p>
+        </div>
+
+        <div class="slider" id="slider" aria-roledescription="carousel" aria-label="Security concepts slider">
+          <div class="slides" id="slides">
+            <article class="slide">
+              <div class="slide-media" aria-hidden="true">
+                <div class="media-card">
+                  <span class="media-tag">01 &middot; KEYSPACE GROWTH</span>
+                  <div class="media-compare">
+                    <div class="media-row bad-row"><span>8 chars</span><code>P@ss123!</code></div>
+                    <div class="media-row good-row"><span>24 chars</span><code>pear-orbit-lantern-quiet</code></div>
+                  </div>
+                </div>
+              </div>
+              <div class="slide-body">
+                <h3>Length expands search space exponentially</h3>
+                <p>Every additional character multiplies total combinations far faster than short symbol substitutions.</p>
+                <a href="#analyzer" class="btn btn-primary" data-tool="mod-analyzer">Open Strength Analyzer</a>
+              </div>
+            </article>
+
+            <article class="slide">
+              <div class="slide-media" aria-hidden="true">
+                <div class="media-card">
+                  <span class="media-tag">02 &middot; AES-256-GCM + HMAC</span>
+                  <div class="media-compare">
+                    <div class="media-row good-row"><span>Encrypted</span><code>BYTEA ciphertext + nonce</code></div>
+                    <div class="media-note">HMAC-SHA256 fingerprint detects reused passwords</div>
+                  </div>
+                </div>
+              </div>
+              <div class="slide-body">
+                <h3>Encrypted password storage in PostgreSQL</h3>
+                <p>Save credentials with categories, tags, and notes. Window functions detect reused passwords automatically without decrypting secrets.</p>
+                <a href="#vault" class="btn btn-primary" data-view="vault">Open Password Vault</a>
+              </div>
+            </article>
+
+            <article class="slide">
+              <div class="slide-media" aria-hidden="true">
+                <div class="media-card">
+                  <span class="media-tag">03 &middot; RULE-BASED MANGLING</span>
+                  <div class="media-compare">
+                    <div class="media-row bad-row"><span>Predictable</span><code>summer2026!</code></div>
+                    <div class="media-row good-row"><span>Salted</span><code>summer-9xK#4p</code></div>
+                  </div>
+                </div>
+              </div>
+              <div class="slide-body">
+                <h3>Common mutations are tested &amp; logged</h3>
+                <p>Cracking suites apply leetspeak, capitalization, and year suffixes in seconds. Test and persist mutation runs in PostgreSQL.</p>
+                <a href="#mutation-lab" class="btn btn-primary" data-tool="mod-mutation">Open Mutation Lab</a>
+              </div>
+            </article>
+
+            <article class="slide">
+              <div class="slide-media" aria-hidden="true">
+                <div class="media-card">
+                  <span class="media-tag">04 &middot; FULL-TEXT &amp; TRIGRAM SEARCH</span>
+                  <div class="media-bits">
+                    <div><strong>GIN</strong><span>TSVECTOR</span></div>
+                    <div><strong>UUID</strong><span>+ CG-ID</span></div>
+                    <div><strong>TRIG</strong><span>Audit Log</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="slide-body">
+                <h3>Search by Name, User ID, Label or Tag</h3>
+                <p>Parameterized PL/pgSQL functions query vault entries, analysis history, and registered users with instant filtering.</p>
+                <a href="#search" class="btn btn-primary" data-view="search">Open Search Center</a>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" class="slider-btn prev" id="slide-prev" aria-label="Previous slide">&#8249;</button>
+          <button type="button" class="slider-btn next" id="slide-next" aria-label="Next slide">&#8250;</button>
+          <div class="dots" id="slide-dots"></div>
+        </div>
+      </div>
+
+      <!-- DIRECT MODULE DIRECTORY -->
+      <div class="wrap section-block">
+        <div class="section-head">
+          <h2>Eight Integrated Modules</h2>
+          <p>Five cryptographic password tools seamlessly wired to three PostgreSQL database pages.</p>
+        </div>
+
+        <div class="module-grid">
+          <a href="#analyzer" class="mcard" data-tool="mod-analyzer">
+            <span class="m-idx">01</span>
+            <h3>Strength Analyzer</h3>
+            <p>Score out of 100, character checklist, and weakness diagnostics saved to PostgreSQL.</p>
+          </a>
+          <a href="#generator" class="mcard" data-tool="mod-generator">
+            <span class="m-idx">02</span>
+            <h3>Password Generator</h3>
+            <p>Cryptographically random passwords with one-click Save to Encrypted Vault.</p>
+          </a>
+          <a href="#crack-time" class="mcard" data-tool="mod-crack">
+            <span class="m-idx">03</span>
+            <h3>Crack Time Estimator</h3>
+            <p>Median and exhaustive brute-force times backed by the <code>attack_models</code> table.</p>
+          </a>
+          <a href="#mutation-lab" class="mcard" data-tool="mod-mutation">
+            <span class="m-idx">04</span>
+            <h3>Mutation Lab</h3>
+            <p>Seven password mutations ranked by security gain with parent-child DB persistence.</p>
+          </a>
+          <a href="#entropy" class="mcard" data-tool="mod-entropy">
+            <span class="m-idx">05</span>
+            <h3>Entropy Checker</h3>
+            <p>Raw and pattern-adjusted entropy bits plus saved side-by-side comparisons.</p>
+          </a>
+          <a href="#vault" class="mcard mcard-db" data-view="vault">
+            <span class="m-idx">06 &middot; DB</span>
+            <h3>Password Vault</h3>
+            <p>Store, categorize, tag, favorite, reveal, and edit AES-256-GCM encrypted passwords.</p>
+          </a>
+          <a href="#search" class="mcard mcard-db" data-view="search">
+            <span class="m-idx">07 &middot; DB</span>
+            <h3>Search &amp; Directory</h3>
+            <p>Search stored passwords, analysis history logs, and registered users by Name or ID.</p>
+          </a>
+          <a href="#database" class="mcard mcard-db" data-view="database">
+            <span class="m-idx">08 &middot; DB</span>
+            <h3>Database Insights</h3>
+            <p>Live PostgreSQL metrics, table row counts, materialized views, and trigger audit log.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE VIEW (ALL 5 ORIGINAL MODULES + DB SAVE ACTIONS) -->
+    <section id="view-tools" class="view hidden">
+      <div class="wrap workspace-wrap">
+        <section class="sync-banner card">
+          <label for="master-password"><strong>Active password under test</strong></label>
+          <div class="input-group">
+            <input type="password" id="master-password" placeholder="Type or paste a password to analyze across all modules..." autocomplete="off" />
+            <button type="button" id="toggle-visibility" class="btn btn-secondary">Show</button>
+            <button type="button" id="sync-all-btn" class="btn btn-primary">Sync to all modules</button>
+            <button type="button" id="clear-btn" class="btn btn-subtle">Clear</button>
+          </div>
+          <div class="db-action-bar">
+            <input type="text" id="analysis-label-input" placeholder="Optional label (e.g., Campus Portal Test)..." />
+            <button type="button" id="save-analysis-btn" class="btn btn-outline">Save Analysis to DB</button>
+            <button type="button" id="send-to-vault-btn" class="btn btn-primary">Save to Vault</button>
+          </div>
+          <p class="hint-text">Analysis logs store only a masked preview, HMAC fingerprint, and score metrics in PostgreSQL—never the raw password.</p>
+        </section>
+
+        <section id="mod-analyzer" class="module-card card">
+          <div class="module-header">
+            <h2>Password Strength Analyzer</h2>
+            <div id="strength-pill" class="rating-pill rating-none">Awaiting Input</div>
+          </div>
+          <div class="meter-wrapper">
+            <div class="meter-track"><div id="strength-bar" class="meter-fill" style="width:0%"></div></div>
+            <span id="score-label" class="score-text">Score: 0 / 100</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Character composition checklist</h3>
+              <ul class="checklist" id="criteria-list">
+                <li id="crit-len" class="fail">Minimum 12 characters recommended (Current: 0)</li>
+                <li id="crit-upper" class="fail">Contains uppercase letters (A-Z)</li>
+                <li id="crit-lower" class="fail">Contains lowercase letters (a-z)</li>
+                <li id="crit-num" class="fail">Contains numeric digits (0-9)</li>
+                <li id="crit-sym" class="fail">Contains special characters (!@#$...)</li>
+                <li id="crit-pattern" class="pass">Free of common words and predictable patterns</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Detected weaknesses &amp; recommendations</h3>
+              <div id="feedback-box" class="feedback-list">
+                <p class="muted">Enter a password above to receive detailed diagnostics and improvement tips.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="mod-generator" class="module-card card hidden">
+          <div class="module-header">
+            <h2>Cryptographic Password Generator</h2>
+            <span class="tech-tag">CSPRNG: window.crypto.getRandomValues()</span>
+          </div>
+          <div class="gen-output-box">
+            <input type="text" id="generated-output" readonly aria-label="Generated password" />
+            <button type="button" id="copy-gen-btn" class="btn btn-secondary">Copy</button>
+            <button type="button" id="use-gen-btn" class="btn btn-primary">Analyze this</button>
+            <button type="button" id="vault-gen-btn" class="btn btn-outline">Save to Vault</button>
+          </div>
+          <div id="copy-status" class="copy-toast" aria-live="polite"></div>
+          <div class="gen-controls">
+            <div class="slider-row">
+              <label for="gen-length">Password length: <strong id="gen-length-val">16</strong></label>
+              <input type="range" id="gen-length" min="6" max="64" value="16" />
+            </div>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" id="opt-upper" checked /> Uppercase (A-Z)</label>
+              <label><input type="checkbox" id="opt-lower" checked /> Lowercase (a-z)</label>
+              <label><input type="checkbox" id="opt-numbers" checked /> Numbers (0-9)</label>
+              <label><input type="checkbox" id="opt-symbols" checked /> Symbols (!@#$%^&amp;*)</label>
+              <label><input type="checkbox" id="opt-ambiguous" /> Exclude ambiguous (0, O, l, 1, I)</label>
+            </div>
+            <button type="button" id="generate-btn" class="btn btn-primary">Generate new password</button>
+          </div>
+        </section>
+
+        <section id="mod-crack" class="module-card card hidden">
+          <div class="module-header"><h2>Crack Time Estimator</h2></div>
+          <div class="attack-selector">
+            <label for="attack-model"><strong>Assumed guessing-rate attack model</strong></label>
+            <select id="attack-model">
+              <option value="100">Online throttled attack (100 guesses / sec)</option>
+              <option value="10000">Online unthrottled botnet (10,000 guesses / sec)</option>
+              <option value="1000000000" selected>Offline fast hash, single GPU (1 billion guesses / sec)</option>
+              <option value="100000000000">Offline GPU rig cluster, MD5/NTLM (100 billion guesses / sec)</option>
+              <option value="10000000000000">Nation-state / ASIC array (10 trillion guesses / sec)</option>
+            </select>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">Effective search space</span><strong id="search-space-val" class="stat-value">0</strong><small class="muted">Possible combinations</small></div>
+            <div class="stat-box"><span class="stat-label">Average-case crack time (50%)</span><strong id="avg-crack-val" class="stat-value">&mdash;</strong><small class="muted">Expected median discovery</small></div>
+            <div class="stat-box"><span class="stat-label">Exhaustive brute force (100%)</span><strong id="max-crack-val" class="stat-value">&mdash;</strong><small class="muted">Worst-case full keyspace</small></div>
+          </div>
+          <p class="disclaimer-note"><strong>Educational disclaimer:</strong> actual cracking time depends on the hashing algorithm (Argon2/bcrypt vs. MD5), salting, multi-factor authentication, account lockouts, and whether the password appears in leaked wordlists.</p>
+        </section>
+
+        <section id="mod-mutation" class="module-card card hidden">
+          <div class="module-header">
+            <h2>Password Mutation Lab</h2>
+            <button type="button" id="save-mutation-db-btn" class="btn btn-outline btn-sm">Save Mutation Run to DB</button>
+          </div>
+          <p class="section-desc">Attackers use automated rule-based mangling (like Hashcat rules), so predictable substitutions such as <code>a &rarr; @</code> offer far less protection than true randomness.</p>
+          <div class="input-group mutation-bar">
+            <input type="text" id="mutation-input" placeholder="Enter a sample base password (e.g., summer2026)..." />
+            <button type="button" id="mutate-btn" class="btn btn-primary">Generate &amp; analyze mutations</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Mutation strategy</th><th>Mutated password</th><th>Entropy</th><th>Rating</th><th>Security impact</th></tr></thead>
+              <tbody id="mutation-tbody">
+                <tr><td colspan="5" class="muted center-text">Enter a sample password above to see live mutations and security impact.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="mod-entropy" class="module-card card hidden">
+          <div class="module-header">
+            <h2>Password Entropy Checker</h2>
+            <span class="tech-tag">E = L &times; log2(N)</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">Password length (L)</span><strong id="ent-length" class="stat-value">0</strong><small class="muted">Total characters</small></div>
+            <div class="stat-box"><span class="stat-label">Character pool (N)</span><strong id="ent-pool" class="stat-value">0</strong><small id="ent-pool-desc" class="muted">No character sets active</small></div>
+            <div class="stat-box"><span class="stat-label">Raw entropy</span><strong id="ent-raw" class="stat-value">0.0 bits</strong><small class="muted">Assuming uniform randomness</small></div>
+            <div class="stat-box"><span class="stat-label">Effective entropy</span><strong id="ent-effective" class="stat-value">0.0 bits</strong><small id="ent-range-label" class="muted">Adjusted for patterns</small></div>
+          </div>
+          <div class="entropy-scale">
+            <div class="scale-item"><span class="swatch weak"></span> &lt; 36 bits: very weak</div>
+            <div class="scale-item"><span class="swatch medium"></span> 36&ndash;59 bits: moderate</div>
+            <div class="scale-item"><span class="swatch strong"></span> 60&ndash;79 bits: strong</div>
+            <div class="scale-item"><span class="swatch vstrong"></span> 80+ bits: very strong</div>
+          </div>
+          <div class="compare-box">
+            <h3>Side-by-side entropy comparison</h3>
+            <div class="compare-inputs">
+              <input type="text" id="cmp-pass-a" placeholder="Password A (e.g., P@ssw0rd!)" />
+              <span class="vs-badge">VS</span>
+              <input type="text" id="cmp-pass-b" placeholder="Password B (e.g., correct-horse-battery-staple)" />
+              <button type="button" id="compare-btn" class="btn btn-secondary">Compare</button>
+              <button type="button" id="save-compare-db-btn" class="btn btn-outline">Save to DB</button>
+            </div>
+            <div id="compare-result" class="compare-result"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- PASSWORD VAULT (STORING PAGE — POSTGRESQL) -->
+    <section id="view-vault" class="view hidden">
+      <div class="wrap workspace-wrap">
+        <div class="page-head">
+          <div>
+            <span class="badge-note">Table: stored_passwords &middot; AES-256-GCM Encrypted</span>
+            <h2>Password Storing Vault</h2>
+            <p class="muted">Store credentials securely in PostgreSQL with automatic strength scoring, category lookups, tags, and duplicate/reuse detection via window functions.</p>
+          </div>
+          <button type="button" id="vault-new-reset-btn" class="btn btn-primary">+ New Entry</button>
+        </div>
+
+        <div class="vault-layout">
+          <!-- Add / Edit Form -->
+          <div class="card vault-form-card">
+            <div class="module-header">
+              <h2 id="vault-form-title">Store New Password</h2>
+              <span class="tech-tag" id="vault-form-mode">INSERT</span>
+            </div>
+            <form id="vault-form" class="stacked-form" novalidate>
+              <input type="hidden" id="vault-edit-id" value="" />
+              <div class="field">
+                <label for="vault-label">Service / Entry Label *</label>
+                <input type="text" id="vault-label" placeholder="e.g., University Portal, GitHub" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="vault-category">Category</label>
+                  <select id="vault-category"></select>
+                </div>
+                <div class="field">
+                  <label for="vault-account">Account Email / Username</label>
+                  <input type="text" id="vault-account" placeholder="e.g., raza@university.edu" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="vault-url">Website URL</label>
+                <input type="text" id="vault-url" placeholder="https://example.com" />
+              </div>
+              <div class="field">
+                <label for="vault-password">Password <span id="vault-pw-hint" class="opt-tag">*</span></label>
+                <div class="password-wrap">
+                  <input type="password" id="vault-password" placeholder="Enter password to encrypt &amp; store" autocomplete="new-password" />
+                  <button type="button" class="btn-eye" id="vault-pw-toggle">Show</button>
+                  <button type="button" class="btn-eye" id="vault-pw-gen">Gen</button>
+                </div>
+                <div class="auth-strength">
+                  <div class="meter-track"><div id="vault-meter-bar" class="meter-fill" style="width:0%"></div></div>
+                  <span id="vault-meter-label" class="muted">Strength preview updates live</span>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="vault-tags">Tags (comma-separated)</label>
+                  <input type="text" id="vault-tags" placeholder="e.g., work, critical, sql" />
+                </div>
+                <div class="field checkbox-inline-field">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="vault-favorite" />
+                    <span>Mark as favorite</span>
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="vault-notes">Notes</label>
+                <textarea id="vault-notes" rows="2" placeholder="Optional notes (e.g., 2FA recovery details)..."></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="vault-save-btn" class="btn btn-primary">Encrypt &amp; Save to PostgreSQL</button>
+                <button type="button" id="vault-cancel-edit-btn" class="btn btn-subtle hidden">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Vault List -->
+          <div class="card vault-list-card">
+            <div class="module-header">
+              <h2>Stored Entries <span id="vault-count-badge" class="count-pill">0</span></h2>
+              <div class="filter-inline">
+                <input type="text" id="vault-quick-search" placeholder="Filter vault..." />
+                <select id="vault-filter-cat"><option value="">All Categories</option></select>
+                <label class="checkbox-inline small"><input type="checkbox" id="vault-only-reused" /> Reused only</label>
+              </div>
+            </div>
+            <div id="vault-list" class="vault-list">
+              <p class="muted center-text">Loading encrypted entries from PostgreSQL...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH & DIRECTORY PAGE (PASSWORD SEARCH + ANALYSIS HISTORY + USERS) -->
+    <section id="view-search" class="view hidden">
+      <div class="wrap workspace-wrap">
+        <div class="page-head">
+          <div>
+            <span class="badge-note">PL/pgSQL Functions &middot; TSVECTOR + Trigram Search</span>
+            <h2>Password Search &amp; User Directory</h2>
+            <p class="muted">Search stored passwords, analysis history logs, and every user who has signed up—by Name, User ID (<code>CG-1001</code>), label, category, rating, or tag.</p>
+          </div>
+        </div>
+
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab active" data-search-tab="vault-search">Search Stored Passwords</button>
+          <button type="button" class="subtab" data-search-tab="analysis-search">Analysis History Log</button>
+          <button type="button" class="subtab" data-search-tab="users-search">Registered Users (Name / ID)</button>
+        </div>
+
+        <!-- TAB 1: SEARCH STORED PASSWORDS -->
+        <div id="stab-vault-search" class="card search-panel">
+          <form id="search-vault-form" class="search-toolbar">
+            <input type="text" id="sv-query" placeholder="Search by label, account email, URL, tag, or vault ID..." />
+            <select id="sv-category"><option value="">All Categories</option></select>
+            <select id="sv-rating">
+              <option value="">Any Strength</option>
+              <option value="weak">Weak</option>
+              <option value="medium">Medium</option>
+              <option value="strong">Strong</option>
+              <option value="very_strong">Very Strong</option>
+            </select>
+            <label class="checkbox-inline small"><input type="checkbox" id="sv-fav" /> Favorites</label>
+            <label class="checkbox-inline small"><input type="checkbox" id="sv-reused" /> Reused</label>
+            <button type="submit" class="btn btn-primary">Search DB</button>
+          </form>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Label &amp; Account</th>
+                  <th>Category</th>
+                  <th>Masked Secret</th>
+                  <th>Entropy</th>
+                  <th>Strength</th>
+                  <th>Tags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sv-tbody">
+                <tr><td colspan="8" class="muted center-text">Run a search or wait for initial load...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: ANALYSIS HISTORY LOG -->
+        <div id="stab-analysis-search" class="card search-panel hidden">
+          <form id="search-analysis-form" class="search-toolbar">
+            <input type="text" id="sa-query" placeholder="Full-text search label, masked preview, or analysis ID..." />
+            <select id="sa-source">
+              <option value="">All Modules</option>
+              <option value="analyzer">Analyzer</option>
+              <option value="generator">Generator</option>
+              <option value="crack_time">Crack Time</option>
+              <option value="mutation_lab">Mutation Lab</option>
+              <option value="entropy">Entropy</option>
+              <option value="quick_check">Quick Check</option>
+            </select>
+            <select id="sa-rating">
+              <option value="">Any Rating</option>
+              <option value="weak">Weak</option>
+              <option value="medium">Medium</option>
+              <option value="strong">Strong</option>
+              <option value="very_strong">Very Strong</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search Logs</button>
+          </form>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Module</th>
+                  <th>Label / Preview</th>
+                  <th>Length / Pool</th>
+                  <th>Entropy</th>
+                  <th>Score</th>
+                  <th>Analyzed At</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sa-tbody">
+                <tr><td colspan="8" class="muted center-text">No analyses logged yet. Analyze a password and click "Save Analysis to DB".</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: REGISTERED USERS DIRECTORY -->
+        <div id="stab-users-search" class="card search-panel hidden">
+          <form id="search-users-form" class="search-toolbar">
+            <input type="text" id="su-query" placeholder="Search registered users by Full Name, User ID (CG-1001), username, or email..." />
+            <button type="submit" class="btn btn-primary">Find User</button>
+          </form>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Full Name</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role / Dept</th>
+                  <th>Vault / Analyses</th>
+                  <th>Avg Score</th>
+                  <th>Last Login</th>
+                </tr>
+              </thead>
+              <tbody id="su-tbody">
+                <tr><td colspan="8" class="muted center-text">Loading registered users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATABASE INSIGHTS & AUDIT LOG VIEW -->
+    <section id="view-database" class="view hidden">
+      <div class="wrap workspace-wrap">
+        <div class="page-head">
+          <div>
+            <span class="badge-note">Views, Materialized View &amp; Trigger Audit Log</span>
+            <h2>PostgreSQL Database Insights</h2>
+            <p class="muted">Live telemetry from <code>v_user_security_summary</code>, <code>mv_global_strength_distribution</code>, <code>v_recent_activity</code>, and trigger-populated <code>audit_log</code>.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="refresh-mv-btn" class="btn btn-outline">Refresh Materialized View</button>
+            <button type="button" id="refresh-dash-btn" class="btn btn-primary">Reload Telemetry</button>
+          </div>
+        </div>
+
+        <div class="stats-grid kpi-grid">
+          <div class="stat-box"><span class="stat-label">Registered Users</span><strong id="db-kpi-users" class="stat-value">0</strong><small class="muted">Stored in <code>users</code></small></div>
+          <div class="stat-box"><span class="stat-label">My Vault Entries</span><strong id="db-kpi-vault" class="stat-value">0</strong><small class="muted">Active encrypted rows</small></div>
+          <div class="stat-box"><span class="stat-label">Avg Vault Score</span><strong id="db-kpi-score" class="stat-value">0</strong><small class="muted">Out of 100</small></div>
+          <div class="stat-box"><span class="stat-label">Weak / Reused</span><strong id="db-kpi-risk" class="stat-value">0 / 0</strong><small class="muted">Needs attention</small></div>
+          <div class="stat-box"><span class="stat-label">Total Analyses</span><strong id="db-kpi-analyses" class="stat-value">0</strong><small class="muted">Logged checks</small></div>
+          <div class="stat-box"><span class="stat-label">Audit Events</span><strong id="db-kpi-audit" class="stat-value">0</strong><small class="muted">Trigger-recorded</small></div>
+        </div>
+
+        <div class="grid-2 dash-grid">
+          <div class="card">
+            <div class="module-header">
+              <h2>Server &amp; Table Row Counts</h2>
+              <span class="tech-tag" id="pg-size-tag">Size: —</span>
+            </div>
+            <p class="pg-version-line" id="pg-version-line">Connecting...</p>
+            <div id="pg-table-counts" class="table-count-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="module-header">
+              <h2>Strength Distribution (My Vault)</h2>
+              <span class="tech-tag">fn_get_user_dashboard()</span>
+            </div>
+            <div id="rating-bars" class="rating-bars"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 dash-grid">
+          <div class="card">
+            <div class="module-header">
+              <h2>Recent Activity Feed</h2>
+              <span class="tech-tag">v_recent_activity (UNION ALL)</span>
+            </div>
+            <div id="activity-feed" class="activity-feed">
+              <p class="muted">Loading activity...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="module-header">
+              <h2>Immutable Audit Log</h2>
+              <span class="tech-tag">trg_vault_audit / trg_users_audit</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table compact-table">
+                <thead><tr><th>Action</th><th>Table</th><th>Target</th><th>Actor</th><th>Time</th></tr></thead>
+                <tbody id="audit-tbody">
+                  <tr><td colspan="5" class="muted center-text">Loading audit log...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT US (WHOLE GROUP TOGETHER) -->
+    <section id="view-about" class="view hidden">
+      <div class="wrap about-wrap">
+        <div class="about-header card">
+          <span class="badge-note">About Our Group</span>
+          <h2>Developed collectively as a team project.</h2>
+          <p>We built CipherGuard Password Suite together to combine practical cybersecurity analysis with an authentic PostgreSQL 18 relational database architecture—featuring normalized tables, custom domains and enums, triggers, full-text &amp; trigram search, window functions, and encrypted credential storage.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-item card">
+            <h3>Authentic PostgreSQL Schema</h3>
+            <p>11 normalized tables (3NF) using <code>pgcrypto</code>, <code>citext</code>, <code>pg_trgm</code>, generated <code>TSVECTOR</code> columns, PL/pgSQL functions, views, and materialized views.</p>
+          </div>
+          <div class="about-item card">
+            <h3>Security-First Design</h3>
+            <p>Account passwords use salted <code>scrypt</code> hashes, vault passwords are encrypted with AES-256-GCM, and reuse detection runs via HMAC-SHA256 fingerprints.</p>
+          </div>
+          <div class="about-item card">
+            <h3>Two-Step Auth Flow</h3>
+            <p>Dedicated Sign In and Sign Up pages gate access to the suite, supporting login by Full Name, User ID (<code>CG-XXXX</code>), Username, or Email.</p>
+          </div>
+        </div>
+
+        <div class="about-tech card">
+          <h3>Technologies Used</h3>
+          <div class="tech-row">
+            <span class="tech-tag">PostgreSQL 18</span>
+            <span class="tech-tag">Python Flask + psycopg3</span>
+            <span class="tech-tag">AES-256-GCM / scrypt</span>
+            <span class="tech-tag">HTML5 &middot; CSS3 &middot; ES6+</span>
+            <span class="tech-tag">Web Crypto API</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap footer-row">
+        <div>
+          <strong>CipherGuard Password Suite</strong>
+          <p>Educational cybersecurity &amp; PostgreSQL 18 database course project.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#home" data-view="home">Home</a>
+          <a href="#analyzer" data-tool="mod-analyzer">Analyzer</a>
+          <a href="#vault" data-view="vault">Vault</a>
+          <a href="#search" data-view="search">Search</a>
+          <a href="#database" data-view="database">Database</a>
+          <a href="#about" data-view="about">About</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="db_app.js"></script>
+</body>
+</html>

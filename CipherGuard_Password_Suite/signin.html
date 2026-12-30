@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — CipherGuard Password Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <div class="auth-brand">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="40" height="40" rx="11" fill="#182234" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M17 22v-3a7 7 0 0 1 14 0v3" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="14" y="22" width="20" height="14" rx="3.5" fill="#0ea5e9"/>
+          <circle cx="24" cy="28" r="2" fill="#0b1120"/>
+          <path d="M24 30v2.5" stroke="#0b1120" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <strong>CipherGuard Suite</strong>
+          <small>PostgreSQL 18 Database Edition</small>
+        </div>
+      </div>
+
+      <span class="badge-note">Authentic Relational Database Course Project</span>
+      <h1>Sign in to your encrypted security workspace.</h1>
+      <p>Every account, session token hash, vault secret (AES-256-GCM), analysis log, mutation test, and audit trigger lives inside PostgreSQL 18.</p>
+
+      <ul class="auth-features">
+        <li>Sign in using your <strong>Full Name</strong>, <strong>User ID (CG-1001)</strong>, <strong>Username</strong>, or <strong>Email</strong></li>
+        <li>Account lockout after 5 failed attempts &amp; full <code>login_events</code> audit trail</li>
+        <li>Encrypted password storage with HMAC-SHA256 duplicate/reuse detection</li>
+        <li>Search vault entries, analysis history &amp; registered users in real time</li>
+      </ul>
+
+      <div id="db-status-bar" class="db-status-pill is-checking" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="db-status-text">Checking PostgreSQL connection...</span>
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <a href="signin.html" class="auth-tab active" aria-current="page">Sign In</a>
+          <a href="signup.html" class="auth-tab">Sign Up</a>
+        </div>
+
+        <div class="auth-head">
+          <h2>Welcome back</h2>
+          <p>Enter your credentials to open CipherGuard Password Suite.</p>
+        </div>
+
+        <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
+
+        <form id="signin-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="signin-identifier">Full Name, User ID, Username, or Email</label>
+            <input
+              type="text"
+              id="signin-identifier"
+              name="identifier"
+              placeholder="e.g. CG-1001, raza, or raza@cipherguard.edu"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="signin-password">Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="signin-password"
+                name="password"
+                placeholder="Enter your account password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="btn-eye" data-toggle-pw="signin-password">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="signin-submit" class="btn btn-primary btn-block">Sign In &amp; Open Suite</button>
+        </form>
+
+        <div class="auth-demo-box">
+          <div>
+            <strong>Demo Course Account</strong>
+            <small>ID: <code>CG-1001</code> &middot; Password: <code>DemoPass@2026!</code></small>
+          </div>
+          <button type="button" id="fill-demo-btn" class="btn btn-subtle">Use Demo</button>
+        </div>
+
+        <p class="auth-switch">
+          New to CipherGuard? <a href="signup.html">Create a PostgreSQL account &rarr;</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

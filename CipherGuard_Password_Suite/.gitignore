@@ -1,0 +1,5 @@
+.env
+.cipherguard_keys.json
+__pycache__/
+*.pyc
+*.log
